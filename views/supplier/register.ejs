@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Supplier Registration</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="icon" href="/img/Calapan_City_Logo.png" type="image/png">
+  <style>
+    :root {
+      --primary-blue: #0052cc;
+      --dark-blue: #003087;
+      --light-blue: #e6f0ff;
+      --accent: #16a34a;
+      --gray: #6b7280;
+      --light-gray: #f9fafb;
+      --white: #ffffff;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      --transition: all 0.3s ease;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Roboto', sans-serif;
+      background: linear-gradient(135deg, var(--light-blue) 0%, #f0f7ff 100%);
+      color: #333;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    
+    .container {
+      display: flex;
+      max-width: 1000px;
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      background: var(--white);
+    }
+    
+    .registration-section {
+      flex: 1;
+      padding: 40px;
+      background: var(--white);
+      overflow-y: auto;
+      max-height: 90vh;
+    }
+    
+    .welcome-section {
+      flex: 1;
+      background: linear-gradient(135deg, var(--dark-blue) 0%, var(--primary-blue) 100%);
+      color: var(--white);
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    
+    .back-btn {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      background: var(--white);
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+      color: var(--dark-blue);
+      text-decoration: none;
+      z-index: 10;
+    }
+    
+    .back-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+      color: var(--dark-blue);
+    }
+    
+    .logo {
+      width: 80px;
+      margin-bottom: 20px;
+    }
+    
+    h2 {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--dark-blue);
+    }
+    
+    .welcome-section h2 {
+      color: var(--white);
+      font-size: 28px;
+    }
+    
+    .subtitle {
+      color: var(--gray);
+      margin-bottom: 30px;
+      font-size: 16px;
+    }
+    
+    .welcome-section .subtitle {
+      color: rgba(255, 255, 255, 0.9);
+    }
+    
+    /* Progress Steps */
+    .progress-container {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 30px;
+      position: relative;
+    }
+    
+    .progress-container::before {
+      content: '';
+      position: absolute;
+      top: 15px;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: #e5e7eb;
+      z-index: 1;
+    }
+    
+    .progress-bar {
+      position: absolute;
+      top: 15px;
+      left: 0;
+      height: 4px;
+      background: var(--primary-blue);
+      z-index: 2;
+      transition: var(--transition);
+    }
+    
+    .step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      z-index: 3;
+    }
+    
+    .step-number {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #e5e7eb;
+      color: var(--gray);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      margin-bottom: 8px;
+      transition: var(--transition);
+    }
+    
+    .step.active .step-number {
+      background: var(--primary-blue);
+      color: var(--white);
+    }
+    
+    .step.completed .step-number {
+      background: var(--accent);
+      color: var(--white);
+    }
+    
+    .step-label {
+      font-size: 12px;
+      color: var(--gray);
+      font-weight: 500;
+    }
+    
+    .step.active .step-label {
+      color: var(--dark-blue);
+      font-weight: 600;
+    }
+    
+    /* Form Styles */
+    .form-step {
+      display: none;
+    }
+    
+    .form-step.active {
+      display: block;
+      animation: fadeIn 0.5s ease;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .form-group {
+      margin-bottom: 20px;
+    }
+    
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      color: #444;
+    }
+    
+    .form-control {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 16px;
+      transition: var(--transition);
+      background-color: var(--light-gray);
+    }
+    
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary-blue);
+      box-shadow: 0 0 0 3px rgba(0, 82, 204, 0.1);
+    }
+    
+    textarea.form-control {
+      resize: vertical;
+      min-height: 100px;
+    }
+    
+    .file-upload {
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .file-upload-btn {
+      background: var(--light-gray);
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      padding: 14px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    
+    .file-upload-btn:hover {
+      border-color: var(--primary-blue);
+      background: #f1f7ff;
+    }
+    
+    .file-upload-input {
+      position: absolute;
+      top: 0;
+      right: 0;
+      margin: 0;
+      padding: 0;
+      font-size: 20px;
+      cursor: pointer;
+      opacity: 0;
+      height: 100%;
+      width: 100%;
+    }
+    
+    .file-name {
+      margin-top: 8px;
+      font-size: 14px;
+      color: var(--gray);
+    }
+    
+    .password-field {
+      position: relative;
+    }
+    
+    .toggle-password {
+      position: absolute;
+      right: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      color: var(--gray);
+    }
+    
+    .form-check {
+      display: flex;
+      align-items: flex-start;
+      margin-bottom: 20px;
+    }
+    
+    .form-check-input {
+      margin-top: 4px;
+      margin-right: 10px;
+    }
+    
+    .form-check-label {
+      font-size: 14px;
+      color: var(--gray);
+    }
+    
+    .form-check-label a {
+      color: var(--primary-blue);
+      text-decoration: none;
+    }
+    
+    .form-check-label a:hover {
+      text-decoration: underline;
+    }
+    
+    /* Navigation Buttons */
+    .form-navigation {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 30px;
+    }
+    
+    .btn {
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .btn-prev {
+      background: #f3f4f6;
+      color: var(--gray);
+      border: none;
+    }
+    
+    .btn-prev:hover {
+      background: #e5e7eb;
+    }
+    
+    .btn-next, .btn-submit {
+      background: var(--primary-blue);
+      color: var(--white);
+      border: none;
+      box-shadow: 0 4px 12px rgba(0, 82, 204, 0.3);
+    }
+    
+    .btn-next:hover, .btn-submit:hover {
+      background: var(--dark-blue);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 15px rgba(0, 82, 204, 0.4);
+    }
+    
+    .btn i {
+      margin: 0 5px;
+    }
+    
+    .login-link {
+      text-align: center;
+      margin-top: 25px;
+      color: var(--gray);
+      font-size: 15px;
+    }
+    
+    .login-link a {
+      color: var(--primary-blue);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    
+    .login-link a:hover {
+      text-decoration: underline;
+    }
+    
+    /* Welcome Section */
+    .welcome-logo {
+      width: 150px;
+      margin-bottom: 25px;
+      border-radius: 16px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+    }
+    
+    .benefits-list {
+      text-align: left;
+      width: 100%;
+      margin-top: 20px;
+    }
+    
+    .benefits-list h3 {
+      font-weight: 600;
+      margin-bottom: 15px;
+      font-size: 18px;
+    }
+    
+    .benefits-list ul {
+      list-style: none;
+    }
+    
+    .benefits-list li {
+      margin-bottom: 12px;
+      display: flex;
+      align-items: flex-start;
+    }
+    
+    .benefits-list li i {
+      color: var(--accent);
+      margin-right: 10px;
+      margin-top: 4px;
+    }
+    
+    /* Modal Styles */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    
+    .modal-content {
+      background: var(--white);
+      padding: 30px;
+      border-radius: 12px;
+      text-align: center;
+      max-width: 400px;
+      width: 90%;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    }
+    
+    .error-text {
+      color: #e53e3e;
+      font-weight: 500;
+      font-size: 18px;
+      margin-bottom: 20px;
+    }
+    
+    .success-text {
+      color: var(--accent);
+      font-weight: 500;
+      font-size: 18px;
+      margin-bottom: 20px;
+    }
+    
+    .modal-btn {
+      padding: 10px 20px;
+      background: var(--primary-blue);
+      color: var(--white);
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: var(--transition);
+    }
+    
+    .modal-btn:hover {
+      background: var(--dark-blue);
+    }
+    
+    /* Responsive Design */
+    @media (max-width: 900px) {
+      .container {
+        flex-direction: column;
+        max-width: 500px;
+      }
+      
+      .welcome-section {
+        order: -1;
+        padding: 30px;
+      }
+      
+      .registration-section {
+        padding: 30px;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      body {
+        padding: 15px;
+      }
+      
+      .registration-section, .welcome-section {
+        padding: 25px;
+      }
+      
+      .back-btn {
+        top: 15px;
+        left: 15px;
+        width: 45px;
+        height: 45px;
+      }
+      
+      h2 {
+        font-size: 24px;
+      }
+      
+      .progress-container {
+        margin-bottom: 20px;
+      }
+      
+      .step-label {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Back Button -->
+  <a href="/" class="back-btn">
+    <i class="fas fa-arrow-left"></i>
+  </a>
+
+  <div class="container">
+    <!-- Registration Form Section -->
+    <div class="registration-section">
+      <img src="/img/Calapan_City_Logo.png" alt="Calapan City Logo" class="logo">
+      <h2>Supplier Registration</h2>
+      <p class="subtitle">Create your supplier account</p>
+
+      <!-- Progress Steps -->
+      <div class="progress-container">
+        <div class="progress-bar" id="progressBar" style="width: 0%;"></div>
+        <div class="step active" id="step1Indicator">
+          <div class="step-number">1</div>
+          <span class="step-label">Company Info</span>
+        </div>
+        <div class="step" id="step2Indicator">
+          <div class="step-number">2</div>
+          <span class="step-label">Contact Info</span>
+        </div>
+        <div class="step" id="step3Indicator">
+          <div class="step-number">3</div>
+          <span class="step-label">Account Info</span>
+        </div>
+      </div>
+
+      <!-- Registration Form -->
+      <form id="registrationForm" enctype="multipart/form-data">
+        <!-- Step 1: Company Information -->
+        <div class="form-step active" id="step1">
+          <div class="form-group">
+            <label for="company_name">Company Name *</label>
+            <input type="text" id="company_name" name="company_name" class="form-control" placeholder="Enter your company name" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="tax_id">Tax Identification Number *</label>
+            <input type="text" id="tax_id" name="tax_id" class="form-control" placeholder="Enter TIN" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="business_permit">Business Permit Number *</label>
+            <input type="text" id="business_permit" name="business_permit" class="form-control" placeholder="Enter business permit number" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="permit_file">Business Permit File (PDF/Image) *</label>
+            <div class="file-upload">
+              <div class="file-upload-btn">
+                <i class="fas fa-cloud-upload-alt"></i> Choose File
+                <input type="file" id="permit_file" name="permit_file" class="file-upload-input" accept=".pdf,.jpg,.jpeg,.png" required>
+              </div>
+              <div class="file-name" id="permitFileName">No file chosen</div>
+            </div>
+          </div>
+          
+          <div class="form-navigation">
+            <div></div> <!-- Empty div for spacing -->
+            <button type="button" class="btn btn-next" onclick="nextStep(1, 2)">
+              Next <i class="fas fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 2: Contact Information -->
+        <div class="form-step" id="step2">
+          <div class="form-group">
+            <label for="contact_person">Contact Person *</label>
+            <input type="text" id="contact_person" name="contact_person" class="form-control" placeholder="Full name of contact person" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="email">Email *</label>
+            <input type="email" id="email" name="email" class="form-control" placeholder="Enter email address" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="phone">Phone Number *</label>
+            <input type="tel" id="phone" name="phone" class="form-control" placeholder="Enter phone number" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="address">Business Address *</label>
+            <textarea id="address" name="address" class="form-control" placeholder="Enter complete business address" required></textarea>
+          </div>
+          
+          <div class="form-navigation">
+            <button type="button" class="btn btn-prev" onclick="prevStep(2, 1)">
+              <i class="fas fa-arrow-left"></i> Back
+            </button>
+            <button type="button" class="btn btn-next" onclick="nextStep(2, 3)">
+              Next <i class="fas fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 3: Account Information -->
+        <div class="form-step" id="step3">
+          <div class="form-group">
+            <label for="password">Password *</label>
+            <div class="password-field">
+              <input type="password" id="password" name="password" class="form-control" placeholder="Create a password" required>
+              <span class="toggle-password" id="togglePassword">
+                <i class="far fa-eye"></i>
+              </span>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label for="confirm_password">Confirm Password *</label>
+            <div class="password-field">
+              <input type="password" id="confirm_password" name="confirm_password" class="form-control" placeholder="Confirm your password" required>
+              <span class="toggle-password" id="toggleConfirmPassword">
+                <i class="far fa-eye"></i>
+              </span>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label for="profile_image">Profile Picture (Optional)</label>
+            <div class="file-upload">
+              <div class="file-upload-btn">
+                <i class="fas fa-cloud-upload-alt"></i> Choose File
+                <input type="file" id="profile_image" name="profile_image" class="file-upload-input" accept=".jpg,.jpeg,.png">
+              </div>
+              <div class="file-name" id="profileImageName">No file chosen</div>
+            </div>
+          </div>
+          
+          <div class="form-check">
+            <input type="checkbox" id="terms" name="terms" class="form-check-input" required>
+            <label for="terms" class="form-check-label">
+              I agree to the <a href="#">Terms and Conditions</a> and <a href="#">Privacy Policy</a> *
+            </label>
+          </div>
+          
+          <div class="form-navigation">
+            <button type="button" class="btn btn-prev" onclick="prevStep(3, 2)">
+              <i class="fas fa-arrow-left"></i> Back
+            </button>
+            <button type="submit" class="btn btn-submit">
+              Register <i class="fas fa-check"></i>
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <div class="login-link">
+        Already have an account? <a href="/supplier/login">Login</a>
+      </div>
+    </div>
+
+    <!-- Welcome Section -->
+    <div class="welcome-section">
+      <img src="/img/Calapan_City_Logo.png" alt="Calapan City Logo" class="welcome-logo">
+      <h2>Join Our Supplier Network</h2>
+      <p class="subtitle">Participate in government procurement opportunities and grow your business with Calapan City</p>
+      
+      <div class="benefits-list">
+        <h3>Benefits:</h3>
+        <ul>
+          <li><i class="fas fa-check-circle"></i> Access to government procurement opportunities</li>
+          <li><i class="fas fa-check-circle"></i> Transparent bidding process</li>
+          <li><i class="fas fa-check-circle"></i> Fair evaluation system</li>
+          <li><i class="fas fa-check-circle"></i> Timely payments</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Error Modal -->
+  <div class="modal" id="errorModal">
+    <div class="modal-content">
+      <p class="error-text" id="errorMessage"></p>
+      <button class="modal-btn" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+
+  <!-- Success Modal -->
+  <div class="modal" id="successModal">
+    <div class="modal-content">
+      <p class="success-text" id="successMessage"></p>
+      <button class="modal-btn" onclick="window.location.href='/supplier/login'">Go to Login</button>
+    </div>
+  </div>
+
+  <script>
+    // File input handlers
+    document.getElementById('permit_file').addEventListener('change', function(e) {
+      const fileName = e.target.files[0] ? e.target.files[0].name : 'No file chosen';
+      document.getElementById('permitFileName').textContent = fileName;
+    });
+    
+    document.getElementById('profile_image').addEventListener('change', function(e) {
+      const fileName = e.target.files[0] ? e.target.files[0].name : 'No file chosen';
+      document.getElementById('profileImageName').textContent = fileName;
+    });
+    
+    // Password visibility toggle
+    const togglePassword = document.getElementById('togglePassword');
+    const passwordInput = document.getElementById('password');
+    const toggleConfirmPassword = document.getElementById('toggleConfirmPassword');
+    const confirmPasswordInput = document.getElementById('confirm_password');
+    
+    togglePassword.addEventListener('click', function() {
+      const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+      passwordInput.setAttribute('type', type);
+      this.querySelector('i').classList.toggle('fa-eye');
+      this.querySelector('i').classList.toggle('fa-eye-slash');
+    });
+    
+    toggleConfirmPassword.addEventListener('click', function() {
+      const type = confirmPasswordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+      confirmPasswordInput.setAttribute('type', type);
+      this.querySelector('i').classList.toggle('fa-eye');
+      this.querySelector('i').classList.toggle('fa-eye-slash');
+    });
+    
+    // Update progress bar
+    function updateProgressBar(step) {
+      const progressPercent = (step - 1) * 50; // 0%, 50%, 100%
+      document.getElementById('progressBar').style.width = `${progressPercent}%`;
+      
+      // Update step indicators
+      document.querySelectorAll('.step').forEach((el, index) => {
+        if (index < step - 1) {
+          el.classList.add('completed');
+          el.classList.remove('active');
+        } else if (index === step - 1) {
+          el.classList.add('active');
+          el.classList.remove('completed');
+        } else {
+          el.classList.remove('active', 'completed');
+        }
+      });
+    }
+    
+    // Form step navigation
+    function nextStep(current, next) {
+      // Validate current step before proceeding
+      let valid = true;
+      const currentStep = document.getElementById(`step${current}`);
+      const inputs = currentStep.querySelectorAll('input[required], textarea[required]');
+      
+      inputs.forEach(input => {
+        if (!input.value.trim()) {
+          input.classList.add('error');
+          valid = false;
+        } else {
+          input.classList.remove('error');
+        }
+      });
+      
+      // Special validation for file input in step 1
+      if (current === 1) {
+        const fileInput = document.getElementById('permit_file');
+        if (!fileInput.files.length) {
+          document.getElementById('permitFileName').style.color = '#e53e3e';
+          valid = false;
+        } else {
+          document.getElementById('permitFileName').style.color = '';
+        }
+      }
+
+      if (!valid) {
+        showError('Please fill in all required fields');
+        return;
+      }
+
+      // Proceed to next step
+      document.getElementById(`step${current}`).classList.remove('active');
+      document.getElementById(`step${next}`).classList.add('active');
+      updateProgressBar(next);
+    }
+
+    function prevStep(current, prev) {
+      document.getElementById(`step${current}`).classList.remove('active');
+      document.getElementById(`step${prev}`).classList.add('active');
+      updateProgressBar(prev);
+    }
+    
+    // Modal functions
+    function showError(message) {
+      document.getElementById("errorMessage").textContent = message;
+      document.getElementById("errorModal").style.display = "flex";
+    }
+
+    function showSuccess(message) {
+      document.getElementById("successMessage").textContent = message;
+      document.getElementById("successModal").style.display = "flex";
+    }
+
+    function closeModal() {
+      document.getElementById("errorModal").style.display = "none";
+      document.getElementById("successModal").style.display = "none";
+    }
+
+    // Handle form submission
+    document.getElementById("registrationForm").addEventListener("submit", async function(event) {
+      event.preventDefault(); // Prevent the default form submission
+
+      // Validate terms checkbox
+      if (!document.getElementById('terms').checked) {
+        showError('You must agree to the terms and conditions');
+        return;
+      }
+
+      // Validate password match
+      const password = document.getElementById('password').value;
+      const confirmPassword = document.getElementById('confirm_password').value;
+      
+      if (password !== confirmPassword) {
+        showError('Passwords do not match');
+        return;
+      }
+
+      const formData = new FormData(this); // Get form data
+      
+      try {
+        const response = await fetch("/supplier/register", {
+          method: "POST",
+          body: formData // Send as FormData for file uploads
+        });
+
+        const result = await response.json(); // Parse the response
+
+        if (result.success) {
+          // Show success message
+          showSuccess('Registration successful! Your account is pending approval. You will receive an email once approved.');
+        } else {
+          // Display the error message in the modal
+          showError(result.message);
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        showError('An error occurred during registration');
+      }
+    });
+    
+    // Initialize progress bar
+    updateProgressBar(1);
+  </script>
+</body>
+</html>
